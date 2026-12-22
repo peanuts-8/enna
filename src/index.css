@@ -1,0 +1,381 @@
+:root {
+  --bg-obsidian: #050505;
+  --bg-card: rgba(16, 13, 8, 0.62);
+  --gold-bright: #fde047;
+  --gold-primary: #f5b942;
+  --gold-warm: #d49b35;
+  --gold-deep: #926619;
+  --gold-glow: rgba(245, 185, 66, 0.22);
+  --text-primary: #f8f3e6;
+  --text-secondary: #d4c8b0;
+  --text-muted: #9e9078;
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Cinematic ambient stage */
+.gift-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 48px);
+  overflow-x: hidden;
+}
+
+/* Ambient golden radial glow behind the bouquet */
+.ambient-glow {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 760px);
+  height: min(92vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(245, 185, 66, 0.16) 0%,
+    rgba(212, 145, 36, 0.08) 34%,
+    rgba(120, 72, 12, 0.025) 60%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.bouquet-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  min-height: min(86svh, 760px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(12px, 3vh, 36px);
+}
+
+.bouquet-svg-wrap {
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 600 / 680;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  will-change: transform;
+}
+
+.bouquet-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.75));
+}
+
+/* Subtle breathing sway after bloom */
+@keyframes bouquetBreathe {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.35deg);
+  }
+}
+
+.bouquet-svg-wrap.is-complete {
+  animation: bouquetBreathe 7s ease-in-out infinite;
+}
+
+/* Scroll cue under bouquet once message appears */
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: -8px;
+  margin-bottom: 12px;
+  background: none;
+  border: none;
+  color: var(--gold-warm);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease, transform 0.8s ease, color 0.3s ease;
+  pointer-events: none;
+}
+
+.scroll-cue.is-visible {
+  opacity: 0.78;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scroll-cue:hover {
+  opacity: 1;
+  color: var(--gold-bright);
+}
+
+@keyframes gentleBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+.scroll-cue-arrow {
+  animation: gentleBounce 2.2s ease-in-out infinite;
+}
+
+/* Romantic Message Section */
+.message-section {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 680px;
+  margin: clamp(12px, 3vh, 32px) auto clamp(48px, 8vh, 88px);
+  padding: 0 8px;
+}
+
+.message-card {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(24, 19, 11, 0.74) 0%,
+    rgba(12, 10, 7, 0.82) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 168, 75, 0.22);
+  border-radius: 24px;
+  padding: clamp(32px, 6vw, 56px) clamp(24px, 6vw, 52px);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(253, 224, 71, 0.12),
+    0 0 48px rgba(245, 185, 66, 0.06);
+  text-align: center;
+  transition:
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message-card:hover {
+  border-color: rgba(245, 185, 66, 0.42);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(253, 224, 71, 0.2),
+    0 0 64px rgba(245, 185, 66, 0.12);
+  transform: translateY(-2px);
+}
+
+.message-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(245, 185, 66, 0.11) 0%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+.message-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 12px rgba(245, 185, 66, 0.35));
+}
+
+.message-small-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.72rem, 1.8vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+}
+
+.message-main-heading {
+  margin: 0 0 28px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5.5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  background: linear-gradient(135deg, #fff8dc 0%, #f5c962 55%, #d99b26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.message-divider {
+  width: 64px;
+  height: 1px;
+  margin: 0 auto 28px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(245, 185, 66, 0.55),
+    transparent
+  );
+}
+
+.message-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.message-paragraph {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.98rem, 2.4vw, 1.1rem);
+  font-weight: 300;
+  line-height: 1.85;
+  letter-spacing: 0.015em;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.message-closing {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+  font-weight: 500;
+  color: var(--gold-primary);
+  letter-spacing: 0.02em;
+}
+
+/* Replay Button */
+.replay-button {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 18px));
+  right: max(18px, env(safe-area-inset-right, 18px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  background: rgba(14, 11, 7, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--gold-primary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.replay-button.is-visible {
+  opacity: 0.85;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.replay-button:hover {
+  opacity: 1;
+  border-color: rgba(253, 224, 71, 0.55);
+  background: rgba(28, 22, 12, 0.88);
+  color: var(--gold-bright);
+}
+
+.replay-button svg {
+  transition: transform 0.5s ease;
+}
+
+.replay-button:hover svg {
+  transform: rotate(-180deg);
+}
+
+@media (max-width: 640px) {
+  .bouquet-section {
+    min-height: 76svh;
+    padding-top: 24px;
+  }
+
+  .bouquet-svg-wrap {
+    max-width: 96vw;
+  }
+
+  .replay-button {
+    padding: 8px 13px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouquet-svg-wrap.is-complete {
+    animation: none;
+  }
+  .scroll-cue-arrow {
+    animation: none;
+  }
+}
