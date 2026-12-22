@@ -26,12 +26,12 @@ export function MusicPlayer() {
     audio.volume = 0;
     fadeTweenRef.current = gsap.to(audio, {
       volume: TARGET_VOLUME,
-      duration: 2.0,
+      duration: 1.8,
       ease: 'power2.out',
     });
   }, []);
 
-  const startFromTimestamp = useCallback(async () => {
+  const startUnmuted = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -46,18 +46,10 @@ export function MusicPlayer() {
       setIsPlaying(true);
       setNeedsInteraction(false);
     } catch {
-      // Browser blocked unmuted autoplay on load/refresh; keep audio ready/muted
-      // and unmute immediately on the user's first tap, click, scroll, or key.
-      try {
-        audio.muted = true;
-        await audio.play();
-        seekToStart(audio);
-        setIsPlaying(true);
-        setNeedsInteraction(true);
-      } catch {
-        setIsPlaying(false);
-        setNeedsInteraction(true);
-      }
+      // Browser blocked unmuted autoplay on this load/refresh.
+      // Keep audio primed and show a subtle tap-anywhere prompt.
+      setIsPlaying(false);
+      setNeedsInteraction(true);
     }
   }, [fadeInAudio, seekToStart]);
 
@@ -73,14 +65,14 @@ export function MusicPlayer() {
 
     const handleCanPlay = () => {
       seekToStart(audio);
-      if (mounted && (audio.paused || audio.muted)) {
-        void startFromTimestamp();
+      if (mounted && audio.paused) {
+        void startUnmuted();
       }
     };
 
     const handlePageShow = () => {
-      if (mounted) {
-        void startFromTimestamp();
+      if (mounted && audio.paused) {
+        void startUnmuted();
       }
     };
 
@@ -101,27 +93,20 @@ export function MusicPlayer() {
     audio.addEventListener('timeupdate', handleTimeUpdate);
     window.addEventListener('pageshow', handlePageShow);
 
-    // Try immediately if already buffered
-    if (audio.readyState >= 2) {
-      void startFromTimestamp();
-    }
+    // Attempt immediate unmuted autoplay on mount
+    void startUnmuted();
 
-    const unlockAudio = () => {
+    const unlockOnGesture = () => {
       if (!mounted) return;
-      if (audio.paused) {
-        void startFromTimestamp();
-      } else if (audio.muted) {
-        seekToStart(audio);
-        fadeInAudio(audio);
-        setIsPlaying(true);
-        setNeedsInteraction(false);
+      if (audio.paused || audio.muted) {
+        void startUnmuted();
       }
     };
 
-    window.addEventListener('pointerdown', unlockAudio);
-    window.addEventListener('touchstart', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
-    window.addEventListener('click', unlockAudio);
+    window.addEventListener('pointerdown', unlockOnGesture, { capture: true });
+    window.addEventListener('touchstart', unlockOnGesture, { capture: true });
+    window.addEventListener('click', unlockOnGesture, { capture: true });
+    window.addEventListener('keydown', unlockOnGesture, { capture: true });
 
     return () => {
       mounted = false;
@@ -131,12 +116,12 @@ export function MusicPlayer() {
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       window.removeEventListener('pageshow', handlePageShow);
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('touchstart', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
-      window.removeEventListener('click', unlockAudio);
+      window.removeEventListener('pointerdown', unlockOnGesture, { capture: true });
+      window.removeEventListener('touchstart', unlockOnGesture, { capture: true });
+      window.removeEventListener('click', unlockOnGesture, { capture: true });
+      window.removeEventListener('keydown', unlockOnGesture, { capture: true });
     };
-  }, [fadeInAudio, seekToStart, startFromTimestamp]);
+  }, [seekToStart, startUnmuted]);
 
   const togglePlayback = useCallback(
     (e: React.MouseEvent) => {
@@ -145,21 +130,21 @@ export function MusicPlayer() {
       if (!audio) return;
 
       if (audio.paused || audio.muted) {
-        void startFromTimestamp();
+        void startUnmuted();
       } else {
         fadeTweenRef.current?.kill();
         audio.pause();
         setIsPlaying(false);
       }
     },
-    [startFromTimestamp]
+    [startUnmuted]
   );
 
   return (
     <>
       <audio
         ref={audioRef}
-        src="/golden-hour.mp3#t=117"
+        src="/golden-hour.mp3"
         preload="auto"
         autoPlay
         playsInline
@@ -167,9 +152,9 @@ export function MusicPlayer() {
 
       <button
         type="button"
-        className={`music-pill ${isPlaying && !needsInteraction ? 'is-playing' : ''} ${needsInteraction ? 'needs-tap' : ''}`}
+        className={`music-pill ${isPlaying ? 'is-playing' : ''} ${needsInteraction ? 'needs-tap' : ''}`}
         onClick={togglePlayback}
-        aria-label={isPlaying && !needsInteraction ? 'Pause Golden Hour' : 'Play Golden Hour'}
+        aria-label={isPlaying ? 'Pause Golden Hour' : 'Play Golden Hour'}
       >
         <span className="music-bars" aria-hidden="true">
           <span className="music-bar" />
@@ -177,7 +162,7 @@ export function MusicPlayer() {
           <span className="music-bar" />
         </span>
         <span className="music-label">
-          {needsInteraction ? 'Tap anywhere for sound' : 'Golden Hour'}
+          {needsInteraction ? 'Tap anywhere for Golden Hour' : 'Golden Hour'}
         </span>
       </button>
     </>
