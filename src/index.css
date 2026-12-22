@@ -24,10 +24,9 @@ html {
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -35,7 +34,6 @@ body {
   min-height: 100svh;
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
-  overflow-x: hidden;
 }
 
 #root {
@@ -57,7 +55,7 @@ body {
   align-items: center;
   justify-content: flex-start;
   padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 48px);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Ambient golden radial glow behind the bouquet */

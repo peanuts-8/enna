@@ -67,10 +67,14 @@ export function App() {
     };
     window.addEventListener('wheel', stopOnUserScroll, { passive: true });
     window.addEventListener('touchmove', stopOnUserScroll, { passive: true });
+    window.addEventListener('pointerdown', stopOnUserScroll, { passive: true });
+    window.addEventListener('keydown', stopOnUserScroll, { passive: true });
     return () => {
       cancelAutoScroll();
       window.removeEventListener('wheel', stopOnUserScroll);
       window.removeEventListener('touchmove', stopOnUserScroll);
+      window.removeEventListener('pointerdown', stopOnUserScroll);
+      window.removeEventListener('keydown', stopOnUserScroll);
     };
   }, [cancelAutoScroll]);
 
