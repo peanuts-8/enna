@@ -8,7 +8,8 @@ interface RomanticMessageProps {
 
 /**
  * Personal romantic message section revealed smoothly underneath
- * the bouquet once the full blooming animation completes.
+ * the bouquet once the full blooming animation completes, with
+ * staggered paragraph animations.
  */
 export function RomanticMessage({ visible }: RomanticMessageProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -21,27 +22,94 @@ export function RomanticMessage({ visible }: RomanticMessageProps) {
 
     if (!visible) {
       gsap.set(section, { autoAlpha: 0, display: 'none' });
-      gsap.set(card, { y: 40, opacity: 0 });
+      gsap.set(card, { y: 44, opacity: 0 });
       return;
     }
 
     gsap.set(section, { display: 'block', autoAlpha: 1 });
-    const tween = gsap.fromTo(
+
+    const tl = gsap.timeline();
+
+    tl.fromTo(
       card,
-      { y: 40, opacity: 0 },
+      { y: 44, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 1.4,
+        duration: 1.3,
         ease: 'power3.out',
         clearProps: 'transform',
       }
     );
 
+    const emblem = card.querySelector('.message-emblem');
+    const headings = card.querySelectorAll('.message-small-heading, .message-main-heading');
+    const divider = card.querySelector('.message-divider');
+    const paragraphs = card.querySelectorAll('.message-paragraph');
+    const closing = card.querySelector('.message-closing');
+
+    if (emblem) {
+      tl.fromTo(
+        emblem,
+        { scale: 0.5, opacity: 0, rotation: -25 },
+        { scale: 1, opacity: 1, rotation: 0, duration: 0.9, ease: 'back.out(1.4)' },
+        0.2
+      );
+    }
+
+    if (headings.length > 0) {
+      tl.fromTo(
+        headings,
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.14, ease: 'power3.out' },
+        0.35
+      );
+    }
+
+    if (divider) {
+      tl.fromTo(
+        divider,
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.8, ease: 'power2.out' },
+        0.6
+      );
+    }
+
+    if (paragraphs.length > 0) {
+      tl.fromTo(
+        paragraphs,
+        { y: 16, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        },
+        0.75
+      );
+    }
+
+    if (closing) {
+      tl.fromTo(
+        closing,
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' },
+        '-=0.3'
+      );
+    }
+
     return () => {
-      tween.kill();
+      tl.kill();
     };
   }, [visible]);
+
+  const renderParagraph = (text: string) => {
+    const isHighlighted = text.startsWith('**') && text.endsWith('**');
+    const cleanText = isHighlighted ? text.slice(2, -2) : text;
+    return { cleanText, isHighlighted };
+  };
 
   return (
     <section
@@ -80,11 +148,17 @@ export function RomanticMessage({ visible }: RomanticMessageProps) {
         <div className="message-divider" aria-hidden="true" />
 
         <div className="message-body">
-          {ROMANTIC_MESSAGE.paragraphs.map((paragraph, index) => (
-            <p key={index} className="message-paragraph">
-              {paragraph}
-            </p>
-          ))}
+          {ROMANTIC_MESSAGE.paragraphs.map((paragraph, index) => {
+            const { cleanText, isHighlighted } = renderParagraph(paragraph);
+            return (
+              <p
+                key={index}
+                className={`message-paragraph ${isHighlighted ? 'is-highlighted' : ''}`}
+              >
+                {cleanText}
+              </p>
+            );
+          })}
         </div>
 
         <p className="message-closing">{ROMANTIC_MESSAGE.closing}</p>

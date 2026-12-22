@@ -100,6 +100,10 @@ export function FloatingPetals({ active }: FloatingPetalsProps) {
     };
 
     const render = () => {
+      if (document.hidden) {
+        animationId = requestAnimationFrame(render);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       if (active && globalAlpha < 1) {

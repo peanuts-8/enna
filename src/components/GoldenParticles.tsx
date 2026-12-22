@@ -65,6 +65,10 @@ export function GoldenParticles({ active }: GoldenParticlesProps) {
     }));
 
     const render = () => {
+      if (document.hidden) {
+        animationId = requestAnimationFrame(render);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       if (active && opacityMultiplier < 1) {
